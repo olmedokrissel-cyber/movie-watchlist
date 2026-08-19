@@ -1,13 +1,16 @@
 import React from 'react';
 
-  const MovieCard = ({
+const MovieCard = ({
+  id,
   title,
   poster,
   year,
   genre,
   rating,
-  watched }) => {
-  
+  watched,
+  onToggleWatched,
+  onDelete
+}) => {
   return (
     <div className="card">
       <figure>
@@ -30,16 +33,25 @@ import React from 'react';
         <p className="rating">
           ⭐ {rating}
         </p>
-        <div className="card-actions">
-          {watched? (
-            <span className="badge badge-sucess">Watched ✓</span>
-          ) : (
-            <span className="badge badge-ghost">Unwatched</span>
-          )
-          }
+        <div className="card-actions flex justify-between items-center">
+          <button
+            onClick={() => onToggleWatched(id)}
+            className={`badge ${watched ? "badge-success" : "badge-ghost"}`}
+          >
+            {watched ? "Watched ✓" : "Unwatched"}
+          </button>
+
+          
+          <button 
+            onClick={() => onDelete?.(id)}
+            className="btn btn-error btn-xs"
+          >
+            🗑️ Delete
+          </button>
         </div>
       </div>
     </div>
-  )};
+  );
+};
 
 export default MovieCard;

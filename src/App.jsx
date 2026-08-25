@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Layout from "./layouts/Layout";
 import MovieList from "./components/MovieList";
 import AddMovieForm from "./components/AddMovieForm";
@@ -7,8 +7,44 @@ import SummaryBar from "./components/SummaryBar";
 import movies from "./data/movies";
 
 export default function App() {
-  const [moviesList, setMoviesList] = useState(movies);
-  const [filter, setFilter] = useState("all");
+  // Task 1a: Restore movies from localStorage on mount
+  const [moviesList, setMoviesList] = useState(() => {
+    const saved = localStorage.getItem("movies");
+    return saved ? JSON.parse(saved) : movies;
+  });
+
+  // Task 3a: Restore active filter from localStorage on mount
+  const [filter, setFilter] = useState(() => {
+    return localStorage.getItem("filter") || "all";
+  });
+
+  // Task 1b: Sync movies to localStorage whenever moviesList changes
+  useEffect(() => {
+    localStorage.setItem("movies", JSON.stringify(moviesList));
+  }, [moviesList]);
+
+  // Task 3b: Sync active filter to localStorage whenever filter changes
+  useEffect(() => {
+    localStorage.setItem("filter", filter);
+  }, [filter]);
+
+  const visibleMovies = moviesList.filter((movie) => {
+    if (filter === "watched") return movie.watched;
+    if (filter === "unwatched") return !movie.watched;
+    return true;
+  });
+
+  // Task 2: Sync Document Title dynamically (with dependency array restored)
+  useEffect(() => {
+    const filterLabel =
+      filter === "watched"
+        ? "Watched Movies"
+        : filter === "unwatched"
+        ? "Unwatched Movies"
+        : "Movie Watchlist";
+
+    document.title = `${filterLabel} (${visibleMovies.length})`;
+  }, [filter, visibleMovies.length]);
 
   const handleToggleWatched = (id) => {
     setMoviesList(
@@ -18,7 +54,6 @@ export default function App() {
     );
   };
 
- 
   const handleDeleteMovie = (id) => {
     setMoviesList(moviesList.filter((movie) => movie.id !== id));
   };
@@ -27,11 +62,12 @@ export default function App() {
     setMoviesList([...moviesList, newMovie]);
   };
 
-  const visibleMovies = moviesList.filter((movie) => {
-    if (filter === "watched") return movie.watched;
-    if (filter === "unwatched") return !movie.watched;
-    return true;
-  });
+  // Task 4: Handler to clear all movies with confirmation
+  const handleClearAll = () => {
+    if (confirm("Clear your entire watchlist? This cannot be undone.")) {
+      setMoviesList([]);
+    }
+  };
 
   return (
     <Layout>
@@ -42,15 +78,22 @@ export default function App() {
         </p>
       </div>
 
-      <SummaryBar movies={moviesList} />
+      {/* Task 4: Render Clear All button next to SummaryBar */}
+      <div className="flex items-center justify-between mb-4">
+        <SummaryBar movies={moviesList} />
+        <button className="btn btn-error btn-sm" onClick={handleClearAll}>
+          Clear All
+        </button>
+      </div>
+
       <AddMovieForm onAddMovie={handleAddMovie} />
       <FilterBar currentFilter={filter} onChangeFilter={setFilter} />
 
-      <MovieList 
-        movies={visibleMovies} 
+      <MovieList
+        movies={visibleMovies}
         onToggleWatched={handleToggleWatched}
-        onDeleteMovie={handleDeleteMovie} 
+        onDeleteMovie={handleDeleteMovie}
       />
-    </Layout>
+    </Layout> 
   );
 }

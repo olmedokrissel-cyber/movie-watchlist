@@ -7,23 +7,23 @@ import SummaryBar from "./components/SummaryBar";
 import movies from "./data/movies";
 
 export default function App() {
-  // Task 1a: Restore movies from localStorage on mount
+  // Restore movies from localStorage on mount
   const [moviesList, setMoviesList] = useState(() => {
     const saved = localStorage.getItem("movies");
     return saved ? JSON.parse(saved) : movies;
   });
 
-  // Task 3a: Restore active filter from localStorage on mount
+  // Restore active filter from localStorage 
   const [filter, setFilter] = useState(() => {
     return localStorage.getItem("filter") || "all";
   });
 
-  // Task 1b: Sync movies to localStorage whenever moviesList changes
+  // Sync movies to localStorage whenever moviesList changes
   useEffect(() => {
     localStorage.setItem("movies", JSON.stringify(moviesList));
   }, [moviesList]);
 
-  // Task 3b: Sync active filter to localStorage whenever filter changes
+  // Sync active filter to localStorage whenever filter changes
   useEffect(() => {
     localStorage.setItem("filter", filter);
   }, [filter]);
@@ -34,7 +34,7 @@ export default function App() {
     return true;
   });
 
-  // Task 2: Sync Document Title dynamically (with dependency array restored)
+  // Sync Document Title 
   useEffect(() => {
     const filterLabel =
       filter === "watched"
@@ -62,7 +62,7 @@ export default function App() {
     setMoviesList([...moviesList, newMovie]);
   };
 
-  // Task 4: Handler to clear all movies with confirmation
+  // clear all movies with confirmation
   const handleClearAll = () => {
     if (confirm("Clear your entire watchlist? This cannot be undone.")) {
       setMoviesList([]);
@@ -78,7 +78,7 @@ export default function App() {
         </p>
       </div>
 
-      {/* Task 4: Render Clear All button next to SummaryBar */}
+      {/*Clear All button next to SummaryBar */}
       <div className="flex items-center justify-between mb-4">
         <SummaryBar movies={moviesList} />
         <button className="btn btn-error btn-sm" onClick={handleClearAll}>
